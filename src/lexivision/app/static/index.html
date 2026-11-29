@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LexiVision Studio — Multimodal Vision-Language & Visual Grounding</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <div class="app-shell">
+    <!-- Left Navigation Rail -->
+    <aside class="sidebar glass">
+      <div class="brand">
+        <div class="brand-logo">LV</div>
+        <div>
+          <h1>LexiVision</h1>
+          <span class="subtitle">Multimodal CV+NLP Studio</span>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-tab="search" id="nav-search">
+          <span class="nav-icon">⌕</span>
+          <span>Cross-Modal Search</span>
+        </button>
+        <button class="nav-btn" data-tab="grounding" id="nav-grounding">
+          <span class="nav-icon">◎</span>
+          <span>Visual Grounding</span>
+        </button>
+        <button class="nav-btn" data-tab="upload" id="nav-upload">
+          <span class="nav-icon">↑</span>
+          <span>Upload &amp; Image→Text</span>
+        </button>
+        <button class="nav-btn" data-tab="trainer" id="nav-trainer">
+          <span class="nav-icon">⚡</span>
+          <span>Contrastive Lab</span>
+        </button>
+      </nav>
+
+      <div class="status-panel glass-inner" id="sidebar-stats">
+        <div class="stat-header">ENGINE TELEMETRY</div>
+        <div class="stat-row"><span>Gallery Items</span><strong id="stat-gallery">—</strong></div>
+        <div class="stat-row"><span>BPE Merges / Vocab</span><strong id="stat-vocab">—</strong></div>
+        <div class="stat-row"><span>InfoNCE Val R@5</span><strong id="stat-r5" class="accent-green">—</strong></div>
+        <div class="stat-row"><span>Learned Temp τ</span><strong id="stat-tau">—</strong></div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- TAB 1: Cross-Modal Search -->
+      <section class="tab-view active" id="tab-search">
+        <header class="view-header">
+          <div>
+            <h2>Cross-Modal Vision-Language Search</h2>
+            <p>Query with English or Chinese natural language, spatial cues, negations (<code>not dark</code>), or Composed Image + Text.</p>
+          </div>
+          <div class="model-toggle">
+            <label>Alignment Model</label>
+            <select id="search-model">
+              <option value="infonce" selected>CLIP InfoNCE (Dual MLP)</option>
+              <option value="cca">Regularized CCA (Linear)</option>
+            </select>
+          </div>
+        </header>
+
+        <div class="search-card glass">
+          <div id="composed-banner" class="composed-banner hidden">
+            <img id="composed-thumb" alt="reference" />
+            <div class="composed-meta">
+              <div class="composed-title">Composed Image + Text Mode</div>
+              <div id="composed-label" class="muted"></div>
+            </div>
+            <div class="composed-slider">
+              <label>Text Weight α: <span id="alpha-val">0.55</span></label>
+              <input type="range" id="modifier-weight" min="0.1" max="0.95" step="0.05" value="0.55" />
+            </div>
+            <button class="btn-ghost" id="clear-composed">Clear</button>
+          </div>
+
+          <div class="search-row">
+            <input
+              type="text"
+              id="search-input"
+              placeholder="Try: crimson red circle in top-left  |  右下角的金色三角形  |  blue star not dark"
+              value="crimson red circle top-left"
+            />
+            <button class="btn-primary" id="btn-search">Search</button>
+          </div>
+
+          <div class="preset-chips">
+            <span class="chip-label">Quick Queries:</span>
+            <button class="chip" data-q="crimson red circle top-left">crimson red circle top-left</button>
+            <button class="chip" data-q="golden yellow triangle warm sunset">golden yellow triangle warm sunset</button>
+            <button class="chip" data-q="cobalt blue star not dark">cobalt blue star not dark</button>
+            <button class="chip" data-q="左上角的绿色菱形">左上角的绿色菱形</button>
+            <button class="chip" data-q="emerald green checkerboard cool ocean">emerald green checkerboard</button>
+          </div>
+
+          <div class="nlp-breakdown hidden" id="nlp-breakdown">
+            <div class="breakdown-group">
+              <span class="tag-title">Parsed Semantics:</span>
+              <div id="parsed-badges" class="badge-row"></div>
+            </div>
+            <div class="breakdown-group">
+              <span class="tag-title">Top-1 Leave-One-Out Token Attribution:</span>
+              <div id="token-bars" class="token-bars"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="results-grid" id="search-results"></div>
+      </section>
+
+      <!-- TAB 2: Visual Grounding Inspector -->
+      <section class="tab-view" id="tab-grounding">
+        <header class="view-header">
+          <div>
+            <h2>Patch-Level Cross-Modal Visual Grounding</h2>
+            <p>Inspect 5×5 overlapping spatial patch attention, predicted bounding box, and per-token semantic attribution.</p>
+          </div>
+        </header>
+
+        <div class="grounding-controls glass">
+          <div class="control-field">
+            <label>Target Image</label>
+            <select id="ground-item-select"></select>
+          </div>
+          <div class="control-field grow">
+            <label>Grounding Phrase (EN / ZH)</label>
+            <input type="text" id="ground-query-input" value="crimson red circle" placeholder="Describe object or region to localize..." />
+          </div>
+          <button class="btn-primary" id="btn-ground">Compute Heatmap</button>
+        </div>
+
+        <div class="grounding-layout">
+          <div class="grounding-visuals glass">
+            <div class="dual-image-frame">
+              <div class="img-box">
+                <span class="img-badge">Original Image</span>
+                <img id="ground-orig-img" alt="Original" />
+              </div>
+              <div class="img-box">
+                <span class="img-badge accent">Cross-Modal Attention + BBox</span>
+                <img id="ground-overlay-img" alt="Heatmap Overlay" />
+              </div>
+            </div>
+            <div class="ground-caption-bar" id="ground-caption-text">Select an image and click Compute Heatmap.</div>
+          </div>
+
+          <div class="grounding-details glass">
+            <h3>Spatial &amp; Token Telemetry</h3>
+            <div class="mini-metrics">
+              <div class="mini-card">
+                <span>Global Cosine Sim</span>
+                <strong id="g-sim">—</strong>
+              </div>
+              <div class="mini-card">
+                <span>Attention Peak (x, y)</span>
+                <strong id="g-peak">—</strong>
+              </div>
+              <div class="mini-card">
+                <span>Pred BBox [x1,y1,x2,y2]</span>
+                <strong id="g-bbox">—</strong>
+              </div>
+            </div>
+
+            <h4>5×5 Patch Attention Matrix</h4>
+            <div class="matrix-grid" id="g-matrix"></div>
+
+            <h4>Leave-One-Out Token Contributions</h4>
+            <div class="attrib-list" id="g-attribs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Upload & Image-to-Text -->
+      <section class="tab-view" id="tab-upload">
+        <header class="view-header">
+          <div>
+            <h2>Upload Custom Image &amp; Image-to-Text Tagging</h2>
+            <p>Drop any local photo (PNG / JPG / WEBP) to predict semantic tags via Image→Text retrieval or index it into SQLite.</p>
+          </div>
+        </header>
+
+        <div class="upload-layout">
+          <div class="upload-panel glass">
+            <div class="dropzone" id="dropzone">
+              <input type="file" id="file-input" accept="image/*" hidden />
+              <div id="drop-placeholder">
+                <div class="drop-icon">⬆</div>
+                <div class="drop-title">Drop an image here or click to browse</div>
+                <div class="muted">Supports PNG, JPG, WEBP · Processed locally in NumPy/OpenCV</div>
+              </div>
+              <img id="upload-preview" class="hidden" alt="Preview" />
+            </div>
+
+            <div class="form-grid">
+              <div class="control-field">
+                <label>Title</label>
+                <input type="text" id="upload-title" placeholder="e.g., Sunset Bridge Photo" />
+              </div>
+              <div class="control-field">
+                <label>Tags (comma-separated)</label>
+                <input type="text" id="upload-tags" placeholder="e.g., sunset, warm, city, orange" />
+              </div>
+            </div>
+            <div class="control-field">
+              <label>Natural Language Caption</label>
+              <input type="text" id="upload-caption" placeholder="Describe the image for cross-modal indexing..." />
+            </div>
+
+            <div class="action-row">
+              <button class="btn-secondary" id="btn-img2txt">Analyze Image → Text</button>
+              <button class="btn-primary" id="btn-add-gallery">Index into SQLite Gallery</button>
+            </div>
+            <div id="upload-status" class="status-msg"></div>
+          </div>
+
+          <div class="img2txt-panel glass">
+            <h3>Image → Text Semantic Analysis</h3>
+            <div class="muted" id="i2t-hint">Upload an image and click "Analyze Image → Text" to inspect zero-shot tag predictions and nearest multimodal neighbors.</div>
+            <div id="i2t-tags" class="badge-row" style="margin: 14px 0;"></div>
+            <div id="i2t-results" class="mini-results"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Live Contrastive Learning Lab -->
+      <section class="tab-view" id="tab-trainer">
+        <header class="view-header">
+          <div>
+            <h2>Interactive InfoNCE Contrastive Learning Lab</h2>
+            <p>Tune hyperparameters and retrain the pure-NumPy dual-encoder + Regularized CCA live on your current SQLite gallery.</p>
+          </div>
+        </header>
+
+        <div class="trainer-layout">
+          <div class="trainer-controls glass">
+            <h3>Hyperparameters</h3>
+            <div class="slider-field">
+              <label>Epochs <strong id="val-epochs">140</strong></label>
+              <input type="range" id="hp-epochs" min="40" max="260" step="20" value="140" />
+            </div>
+            <div class="slider-field">
+              <label>Initial Temperature τ <strong id="val-temp">0.07</strong></label>
+              <input type="range" id="hp-temp" min="0.03" max="0.20" step="0.01" value="0.07" />
+            </div>
+            <div class="slider-field">
+              <label>Learning Rate <strong id="val-lr">0.006</strong></label>
+              <input type="range" id="hp-lr" min="0.001" max="0.015" step="0.001" value="0.006" />
+            </div>
+            <div class="slider-field">
+              <label>Embedding Dimension <strong id="val-dim">48</strong></label>
+              <input type="range" id="hp-dim" min="16" max="80" step="8" value="48" />
+            </div>
+            <div class="slider-field">
+              <label>Weight Decay <strong id="val-wd">0.02</strong></label>
+              <input type="range" id="hp-wd" min="0.0" max="0.08" step="0.005" value="0.02" />
+            </div>
+
+            <button class="btn-primary full-width" id="btn-retrain">Train InfoNCE + Reg-CCA Live</button>
+            <div id="train-status" class="status-msg"></div>
+          </div>
+
+          <div class="trainer-charts glass">
+            <div class="kpi-strip" id="trainer-kpis">
+              <div class="kpi-box"><span>InfoNCE Val R@1</span><strong id="kpi-val-r1">—</strong></div>
+              <div class="kpi-box"><span>InfoNCE Val R@5</span><strong id="kpi-val-r5">—</strong></div>
+              <div class="kpi-box"><span>InfoNCE Val MRR</span><strong id="kpi-val-mrr">—</strong></div>
+              <div class="kpi-box"><span>Reg-CCA Full R@1</span><strong id="kpi-cca-r1">—</strong></div>
+            </div>
+
+            <div class="svg-chart-wrap">
+              <h4>Symmetric InfoNCE Loss &amp; Recall@1 Dynamics</h4>
+              <svg id="training-svg" viewBox="0 0 680 270" preserveAspectRatio="xMidYMid meet"></svg>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
