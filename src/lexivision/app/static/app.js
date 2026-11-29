@@ -84,7 +84,7 @@ function renderTrainingSVG(hist) {
     <polyline fill="none" stroke="#34d399" stroke-width="2.2" points="${poly(xs, vaR1.map(yAcc))}" />
     <polyline fill="none" stroke="#818cf8" stroke-width="1.7" stroke-dasharray="5 4" points="${poly(xs, trR1.map(yAcc))}" />
     <text x="${W / 2}" y="${H - 8}" fill="#94a3b8" font-size="11" text-anchor="middle">Training Epoch (max=${maxEp})</text>
-    <g transform="translate(${padL + 12}, ${padT + 8})">
+    <g transform="translate(${padL + 150}, ${padT + 8})">
       <rect width="10" height="3" y="4" fill="#38bdf8"/><text x="16" y="9" fill="#cbd5e1" font-size="11">InfoNCE Loss</text>
       <rect x="115" width="10" height="3" y="4" fill="#34d399"/><text x="131" y="9" fill="#cbd5e1" font-size="11">Val Recall@1</text>
       <rect x="230" width="10" height="3" y="4" fill="#818cf8"/><text x="246" y="9" fill="#cbd5e1" font-size="11">Train Recall@1</text>

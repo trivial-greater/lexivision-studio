@@ -1,0 +1,77 @@
+{
+  "dataset": {
+    "total_scenes": 120,
+    "train_scenes": 90,
+    "test_scenes": 30,
+    "test_grounding_objects": 60
+  },
+  "feature_dims": {
+    "vision_dim": 328,
+    "text_dim": 65,
+    "bpe_merges": 180
+  },
+  "runtimes_s": {
+    "vision_extract_120": 1.241,
+    "reg_cca_fit": 0.035,
+    "infonce_180_epochs": 0.819
+  },
+  "retrieval_held_out": {
+    "random_baseline": {
+      "r1_t2i": 0.0667,
+      "r5_t2i": 0.1333,
+      "r10_t2i": 0.3667,
+      "mrr_t2i": 0.1439,
+      "med_rank_t2i": 16.5,
+      "r1_i2t": 0.0333,
+      "r5_i2t": 0.1333,
+      "r10_i2t": 0.3667,
+      "mrr_i2t": 0.1214,
+      "med_rank_i2t": 17.5
+    },
+    "reg_cca": {
+      "r1_t2i": 1.0,
+      "r5_t2i": 1.0,
+      "r10_t2i": 1.0,
+      "mrr_t2i": 1.0,
+      "med_rank_t2i": 1.0,
+      "r1_i2t": 0.8333,
+      "r5_i2t": 1.0,
+      "r10_i2t": 1.0,
+      "mrr_i2t": 0.9056,
+      "med_rank_i2t": 1.0
+    },
+    "clip_infonce": {
+      "r1_t2i": 0.8,
+      "r5_t2i": 1.0,
+      "r10_t2i": 1.0,
+      "mrr_t2i": 0.8944,
+      "med_rank_t2i": 1.0,
+      "r1_i2t": 0.9333,
+      "r5_i2t": 1.0,
+      "r10_i2t": 1.0,
+      "mrr_i2t": 0.9611,
+      "med_rank_i2t": 1.0
+    }
+  },
+  "grounding_held_out": {
+    "random_patch": {
+      "pointing_acc": 0.2667,
+      "mean_iou": 0.0948,
+      "iou_at_25": 0.1833,
+      "n_queries": 60
+    },
+    "clip_zero_spatial_hint": {
+      "pointing_acc": 0.6167,
+      "mean_iou": 0.2812,
+      "iou_at_25": 0.55,
+      "n_queries": 60
+    },
+    "clip_with_spatial_prior": {
+      "pointing_acc": 0.9333,
+      "mean_iou": 0.4685,
+      "iou_at_25": 0.9333,
+      "n_queries": 60
+    }
+  },
+  "learned_temperature": 0.0633
+}

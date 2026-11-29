@@ -8,7 +8,7 @@ import numpy as np
 
 from lexivision.multimodal.contrastive import CLIPContrastiveAligner
 from lexivision.nlp.embedder import ParsedQuery, SemanticTextEmbedder
-from lexivision.vision.patches import PatchGridExtractor, render_heatmap_overlay
+from lexivision.vision.patches import PatchGrid, PatchGridExtractor, render_heatmap_overlay
 
 
 @dataclass(frozen=True)
@@ -75,18 +75,28 @@ class VisualGrounder:
         contribs.sort(key=lambda item: item[1], reverse=True)
         return contribs[:8]
 
-    def ground(self, image_rgb: np.ndarray, query: str, render_overlay: bool = True) -> GroundingResult:
+    def ground(
+        self,
+        image_rgb: np.ndarray,
+        query: str,
+        render_overlay: bool = True,
+        patch_grid: PatchGrid | None = None,
+        image_global_embed: np.ndarray | None = None,
+    ) -> GroundingResult:
         """Ground a natural-language query onto spatial regions of `image_rgb`."""
         q_raw, parsed = self.text_embedder.encode_query(query)
         q_joint = self.aligner.encode_text(q_raw)
 
         # Global similarity
-        img_global_raw = self.patch_extractor.extractor.extract(image_rgb)
-        img_global_joint = self.aligner.encode_image(img_global_raw)
+        if image_global_embed is not None:
+            img_global_joint = image_global_embed
+        else:
+            img_global_raw = self.patch_extractor.extractor.extract(image_rgb)
+            img_global_joint = self.aligner.encode_image(img_global_raw)
         global_sim = float(np.dot(img_global_joint, q_joint))
 
-        # Patch-level cross-modal similarity
-        grid = self.patch_extractor.extract_grid(image_rgb, include_global_patch_feats=True)
+        # Patch-level cross-modal similarity (reuses pre-extracted patch grid when provided)
+        grid = patch_grid if patch_grid is not None else self.patch_extractor.extract_grid(image_rgb, include_global_patch_feats=True)
         patch_joint = self.aligner.encode_image(grid.global_features)
         raw_patch_scores = patch_joint @ q_joint  # (N_patches,)
 
