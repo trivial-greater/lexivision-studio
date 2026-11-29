@@ -15,7 +15,7 @@
 | Milestone | Scope | Linked Issues | Status |
 | :--- | :--- | :--- | :--- |
 | **M1: Architecture & CV Engine** | Scaffolding, CI, privacy audit, multi-scale CV descriptors (HOG/Gabor/LAB/SPM), spatial patch grid, procedural GT multimodal benchmark dataset | `#1`, `#2` | Completed |
-| **M2: NLP Semantics & Parser** | From-scratch BPE/Subword + Char-Ngram tokenizer, BM25 + LSA semantic embedder, structured visual attribute/spatial/negation query parser | `#3` | In Progress |
-| **M3: Cross-Modal Alignment & Grounding** | Pure-NumPy CLIP-style symmetric InfoNCE dual-encoder (exact L2-norm Jacobian backprop + AdamW), Regularized CCA baseline, patch-level Visual Grounding | `#4`, `#5` | Planned |
+| **M2: NLP Semantics & Parser** | From-scratch BPE/Subword + Char-Ngram tokenizer, BM25 + LSA semantic embedder, structured visual attribute/spatial/negation query parser | `#3` | Completed |
+| **M3: Cross-Modal Alignment & Grounding** | Pure-NumPy CLIP-style symmetric InfoNCE dual-encoder (exact L2-norm Jacobian backprop + AdamW), Regularized CCA baseline, patch-level Visual Grounding | `#4`, `#5` | In Progress |
 | **M4: LexiVision Studio Web App** | SQLite multimodal gallery index, threaded Python REST API server, dark glassmorphic interactive UI, drag-drop upload & live InfoNCE trainer | `#6`, `#7` | Planned |
 | **M5: Benchmarks, Live UI Audit & Release** | InfoNCE vs Reg-CCA retrieval/grounding benchmarks, publication figures, math derivations, live UI verification & `v0.1.0` Release | `#8` | Planned |
